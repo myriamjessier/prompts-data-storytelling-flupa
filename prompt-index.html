@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompts IA — Data Storytelling UX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0e0e10;
+      --surface: #18181c;
+      --surface2: #222228;
+      --border: #2e2e38;
+      --accent: #e8ff47;
+      --accent2: #7c6dfa;
+      --text: #f0f0f0;
+      --text-muted: #888898;
+      --text-dim: #555566;
+      --tag-bg: #1e1e28;
+      --success: #4ade80;
+      --radius: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 48px 40px 40px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(28px, 5vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 560px;
+    }
+
+    .how-to {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 40px 0;
+    }
+
+    .how-to h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+    }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 24px; }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.2s;
+      scroll-margin-top: 32px;
+    }
+
+    .card:hover { border-color: #3e3e50; }
+
+    .card-header {
+      padding: 28px 32px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card-header-left { display: flex; flex-direction: column; gap: 10px; }
+
+    .card-number {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+    .tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .tag.accent { border-color: var(--accent); color: var(--accent); }
+    .tag.purple { border-color: var(--accent2); color: var(--accent2); }
+
+    .anchor-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 14px;
+      color: var(--text-dim);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+      white-space: nowrap;
+      align-self: flex-start;
+    }
+
+    .anchor-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+    .anchor-btn.copied { border-color: var(--success); color: var(--success); }
+
+    .card-body { padding: 0; }
+
+    .section {
+      padding: 24px 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section:last-child { border-bottom: none; }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+
+    .section p { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+
+    .prompt-block {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .prompt-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .prompt-toolbar span {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .copy-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 12px;
+      color: var(--text-muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.05em;
+    }
+
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--success); color: var(--success); }
+
+    .prompt-text {
+      padding: 20px;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      color: #c8c8d8;
+      white-space: pre-wrap;
+      user-select: all;
+    }
+
+    .why-block { display: flex; gap: 14px; align-items: flex-start; }
+
+    .why-icon {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      background: rgba(232, 255, 71, 0.08);
+      border: 1px solid rgba(232, 255, 71, 0.2);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .highlight {
+      background: rgba(232, 255, 71, 0.06);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .highlight strong { color: var(--text); font-style: normal; }
+
+    .todo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--accent2);
+      background: rgba(124, 109, 250, 0.08);
+      border: 1px dashed rgba(124, 109, 250, 0.3);
+      border-radius: 6px;
+      padding: 6px 12px;
+    }
+
+    .adapt-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .adapt-item { display: flex; gap: 10px; font-size: 13px; align-items: baseline; }
+
+    .adapt-arrow { font-family: 'DM Mono', monospace; color: var(--accent); font-size: 11px; flex-shrink: 0; }
+
+    footer {
+      max-width: 900px;
+      margin: 0 auto 60px;
+      padding: 32px 40px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    footer p { font-size: 12px; color: var(--text-dim); font-family: 'DM Mono', monospace; }
+
+    .badge {
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      color: var(--text-dim);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 4px 14px;
+    }
+
+    @media (max-width: 600px) {
+      header, .how-to, main, footer { padding-left: 20px; padding-right: 20px; }
+      .card-header { flex-direction: column; }
+      .section { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">FLUPA UX Days 2026 · Atelier Data Storytelling</p>
+  <h1>Prompts IA pour<br/><span>le data storytelling</span></h1>
+  <p class="subtitle">Une bibliothèque de prompts testés pour UX researchers et designers. Copiez, adaptez, utilisez.</p>
+</header>
+
+<div class="how-to">
+  <h2>Chaque prompt contient</h2>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#e8ff47"></div>Ce que ça fait</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#7c6dfa"></div>Le prompt prêt à copier</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div>Pourquoi ça marche</div>
+  </div>
+</div>
+
+<main>
+
+  <!-- ─── PROMPT 01 ─── -->
+  <div class="card" id="prompt-01">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-number">01 —</span>
+        <h2 class="card-title">Écrire un titre de conclusion pour une slide</h2>
+        <div class="tags">
+          <span class="tag accent">Titres</span>
+          <span class="tag">Storytelling with Data</span>
+          <span class="tag">Toutes les IA</span>
+        </div>
+      </div>
+      <button class="anchor-btn" onclick="copyAnchor(this, 'prompt-01')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        # Lien
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="section">
+        <p class="section-label">Ce que ça fait</p>
+        <p>Force l'IA à formuler un titre orienté insight plutôt qu'un titre purement descriptif. La conclusion arrive dans le titre, pas à la fin.</p>
+      </div>
+      <div class="section">
+        <p class="section-label">Le prompt</p>
+        <div class="prompt-block">
+          <div class="prompt-toolbar">
+            <span>Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'prompt01')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copier
+            </button>
+          </div>
+          <div class="prompt-text" id="prompt01">Révise cette diapositive pour suivre les meilleures pratiques du livre "Storytelling with Data". Élimine l'encombrement, concentre l'attention, utilise un titre de conclusion (takeaway title), soutiens un seul message clé et recommande les prochaines étapes.</div>
+        </div>
+      </div>
+      <div class="section">
+        <p class="section-label">Pourquoi ça marche</p>
+        <div class="why-block">
+          <div class="why-icon">💡</div>
+          <p>L'instruction clé est <strong style="color:var(--text)">"titre de conclusion"</strong>. Sans elle, l'IA génère des titres génériques. Avec elle, elle formule directement la conclusion dans le titre — une cause ET une conséquence.</p>
+        </div>
+      </div>
+      <div class="section">
+        <p class="section-label">Exemples de résultats obtenus</p>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+          <div style="display:flex;align-items:baseline;gap:12px;font-size:14px;">
+            <span style="color:#ef4444;font-family:'DM Mono',monospace;font-size:12px;flex-shrink:0;">✗ avant</span>
+            <span style="color:var(--text-muted)">Vue d'ensemble des économies financières</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:12px;font-size:14px;">
+            <span style="color:var(--success);font-family:'DM Mono',monospace;font-size:12px;flex-shrink:0;">✓ après</span>
+            <span style="color:var(--text)">Les économies progressent — mais l'écart avec les concurrents se creuse</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── PROMPT 02 ─── -->
+  <div class="card" id="prompt-02">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-number">02 —</span>
+        <h2 class="card-title">Générer les notes d'orateur, pas le texte de la slide</h2>
+        <div class="tags">
+          <span class="tag accent">Présentation orale</span>
+          <span class="tag purple">Gemini ✦</span>
+          <span class="tag">Slides épurées</span>
+        </div>
+      </div>
+      <button class="anchor-btn" onclick="copyAnchor(this, 'prompt-02')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        # Lien
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="section">
+        <p class="section-label">Ce que ça fait</p>
+        <p>Sépare ce qui est lu (la slide) de ce qui est dit (le discours). Évite naturellement les slides surchargées et génère un vrai arc narratif pour l'oral.</p>
+      </div>
+      <div class="section">
+        <p class="section-label">Le prompt</p>
+        <div class="prompt-block">
+          <div class="prompt-toolbar">
+            <span>Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'prompt02')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copier
+            </button>
+          </div>
+          <div class="prompt-text" id="prompt02">Ne mets pas tout le texte sur la diapositive. Génère plutôt des notes d'orateur détaillées que je pourrai utiliser pour présenter ce graphique à l'oral avec force et conviction.</div>
+        </div>
+      </div>
+      <div class="section">
+        <p class="section-label">Pourquoi ça marche</p>
+        <div class="why-block">
+          <div class="why-icon">💡</div>
+          <p>En forçant cette séparation, l'IA structure un arc narratif pour l'oral — contexte, retournement, appel à l'action. Le chercheur UX récupère un brouillon solide pour son discours, pas un mur de bullets.</p>
+        </div>
+      </div>
+      <div class="section">
+        <p class="section-label">Outil à noter</p>
+        <div class="highlight">
+          <strong>Gemini</strong> s'est particulièrement démarqué : sans qu'on le lui demande, il a généré un script avec arc narratif en trois temps et des phrases prêtes à l'oral — dont : <em>"Notre seul objectif doit être d'inverser cette tendance."</em>
+        </div>
+      </div>
+      <div class="section">
+        <span class="todo">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          TODO — ajouter mockup avant/après
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── PROMPT 03 ─── -->
+  <div class="card" id="prompt-03">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-number">03 —</span>
+        <h2 class="card-title">Générer des titres orientés insight depuis une recherche UX</h2>
+        <div class="tags">
+          <span class="tag accent">Research UX</span>
+          <span class="tag">Titres</span>
+          <span class="tag">Stakeholders</span>
+        </div>
+      </div>
+      <button class="anchor-btn" onclick="copyAnchor(this, 'prompt-03')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        # Lien
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="section">
+        <p class="section-label">Ce que ça fait</p>
+        <p>Transforme des données de recherche UX brutes en titres de slides qui révèlent la conclusion et soutiennent une décision. Calibré pour une audience non-UX (PM, CFO, exécutifs).</p>
+      </div>
+      <div class="section">
+        <p class="section-label">Le prompt</p>
+        <div class="prompt-block">
+          <div class="prompt-toolbar">
+            <span>Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'prompt03')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copier
+            </button>
+          </div>
+          <div class="prompt-text" id="prompt03">Agis comme un expert en data storytelling UX.
+Pour soutenir une décision stratégique d'optimisation, j'ai une recherche menée sur 180 utilisateurs qui montre que 40% abandonnent le flux de création de compte.
+
+Note : le taux d'abandon = % d'utilisateurs qui quittent le flux avant de finaliser la création de compte.
+
+Le drop se concentre à l'étape 3 sur 5 : 73% des abandons ont lieu au moment où l'app demande les informations de carte de crédit. En entretiens, 8 utilisateurs sur 10 mentionnent spontanément les mots "méfiance" ou "arnaque". Un test A/B sur 60 utilisateurs avec la carte de crédit déplacée à l'étape 4 montre une réduction des abandons de 30%.
+
+- Mon audience est : Product Manager
+- La décision à soutenir est : déplacer la carte de crédit à l'étape 4
+- L'action voulue est : valider le nouveau parcours
+
+Génère 3 titres de slides orientés insight.
+
+Un titre orienté insight révèle la conclusion, pas le sujet.
+Interdit : titres génériques, verbes passifs, jargon UX.</div>
+        </div>
+      </div>
+      <div class="section">
+        <p class="section-label">Pourquoi ça marche</p>
+        <div class="why-block">
+          <div class="why-icon">💡</div>
+          <p>Le prompt donne un contexte complet (données, audience, décision, action voulue) ET pose une règle explicite sur ce qu'est un titre orienté insight. L'IA ne peut pas se réfugier dans le descriptif.</p>
+        </div>
+      </div>
+      <div class="section">
+        <p class="section-label">Comment l'adapter à votre contexte</p>
+        <div class="adapt-list">
+          <div class="adapt-item"><span class="adapt-arrow">→</span><span style="color:var(--text-muted)">Remplacez les données par votre propre research</span></div>
+          <div class="adapt-item"><span class="adapt-arrow">→</span><span style="color:var(--text-muted)">Changez l'audience (CFO, CEO, engineering lead…)</span></div>
+          <div class="adapt-item"><span class="adapt-arrow">→</span><span style="color:var(--text-muted)">Précisez toujours : la décision à soutenir + l'action voulue</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── PROMPT 04 ─── -->
+  <div class="card" id="prompt-04">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-number">04 —</span>
+        <h2 class="card-title">Extraire des thèmes et générer des titres depuis un jeu de données</h2>
+        <div class="tags">
+          <span class="tag accent">Titres</span>
+          <span class="tag">Analyse thématique</span>
+          <span class="tag">DONC / MAIS</span>
+        </div>
+      </div>
+      <button class="anchor-btn" onclick="copyAnchor(this, 'prompt-04')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        # Lien
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="section">
+        <p class="section-label">Ce que ça fait</p>
+        <p>En deux étapes, l'IA extrait les grands thèmes d'un jeu de données, puis génère des titres actifs avec une cause ET une conséquence — aucun chiffre sans implication.</p>
+      </div>
+      <div class="section">
+        <p class="section-label">Le prompt</p>
+        <div class="prompt-block">
+          <div class="prompt-toolbar">
+            <span>Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'prompt04')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copier
+            </button>
+          </div>
+          <div class="prompt-text" id="prompt04">Agis comme un expert en data storytelling. Contexte : tu prépares une présentation pour convaincre un client d'investir au Québec. L'audience est un directeur marketing qui ne connaît pas le marché québécois.
+
+Voici les données : le Québec représente 23% de la population canadienne. Près de la moitié vit dans le Grand Montréal. 79% de la population parle uniquement français. Montréal est bilingue. Le Québec utilise les systèmes métrique et impérial. Les variations climatiques influencent les habitudes de consommation selon les saisons.
+
+Étape 1 : Extrais les grands thèmes de ces données. Liste-les.
+Étape 2 : Pour chaque thème, génère 3 titres de slides orientés insight.
+
+Règles strictes :
+- Chaque titre a un DONC ou MAIS implicite — une cause ET une conséquence
+- Un titre = une décision à prendre, pas un fait à constater
+- Interdit : énumération, verbes passifs, chiffre sans implication
+Format : une phrase active, max 12 mots</div>
+        </div>
+      </div>
+      <div class="section">
+        <p class="section-label">Pourquoi ça marche</p>
+        <div class="why-block">
+          <div class="why-icon">💡</div>
+          <p>La structure en deux étapes force l'IA à réfléchir avant de formuler. Les règles strictes (DONC/MAIS implicite, chiffre + implication, max 12 mots) éliminent les titres mous dès la génération.</p>
+        </div>
+      </div>
+      <div class="section">
+        <p class="section-label">Comment l'adapter à votre contexte</p>
+        <div class="adapt-list">
+          <div class="adapt-item"><span class="adapt-arrow">→</span><span style="color:var(--text-muted)">Collez vos propres données brutes à la place du Québec</span></div>
+          <div class="adapt-item"><span class="adapt-arrow">→</span><span style="color:var(--text-muted)">Adaptez l'audience et l'objectif de la présentation</span></div>
+          <div class="adapt-item"><span class="adapt-arrow">→</span><span style="color:var(--text-muted)">Gardez les règles strictes — elles font tout le travail</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>FLUPA UX Days 2026 · Data Storytelling</p>
+  <span class="badge">4 prompts · v0.1</span>
+</footer>
+
+<script>
+  function copyPrompt(btn, id) {
+    const text = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.classList.add('copied');
+      btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copié !`;
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copier`;
+      }, 2000);
+    });
+  }
+
+  function copyAnchor(btn, anchorId) {
+    const url = window.location.href.split('#')[0] + '#' + anchorId;
+    navigator.clipboard.writeText(url).then(() => {
+      btn.classList.add('copied');
+      btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Lien copié !`;
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> # Lien`;
+      }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
